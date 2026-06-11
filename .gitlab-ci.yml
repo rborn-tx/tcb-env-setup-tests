@@ -1,0 +1,95 @@
+variables:
+  SETUP_SCRIPT_URL: "https://raw.githubusercontent.com/rborn-tx/tcb-env-setup/refs/heads/TCB-297-enhancements/tcb-env-setup.sh"
+  SOURCE_IMAGE_URL: "https://artifacts.toradex.com:443/artifactory/torizoncore-oe-prod-frankfurt/scarthgap-7.x.y/release/38/verdin-imx8mp/torizon/torizon-minimal/oedeploy/torizon-minimal-verdin-imx8mp-Tezi_7.6.1%2Bbuild.38.tar"
+  SOURCE_IMAGE_TAR: "torizon-minimal-verdin-imx8mp-Tezi_7.6.1+build.38.tar"
+
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+.test_template: &test_template
+  stage: test
+  image: docker:latest
+  services:
+    - docker:dind
+
+stages:
+  - test
+
+test:bash:
+  <<: *test_template
+  before_script:
+    - apk add --no-cache bash curl
+    - wget -q -O tcb-env-setup.sh "${SETUP_SCRIPT_URL}"
+  script:
+    - |
+      bash -c '
+        set -e
+
+        echo "= Set up TorizonCore Builder:"
+        . ./tcb-env-setup.sh -c -a remote
+
+        echo "= Obtaining version from parent shell:"
+        torizoncore-builder --version
+        # Demonstrate how the tool could be invoked from child shells:
+        scripts/get-tcb-version.bash
+
+        echo "= Downloading image to be customized:"
+        scripts/get-image.sh downloads/
+        ls -l downloads/
+
+        echo "= Customizing image via build command:"
+        torizoncore-builder build --set SOURCE_IMAGE="downloads/${SOURCE_IMAGE_TAR}"
+      '
+
+test:dash:
+  <<: *test_template
+  before_script:
+    - apk add --no-cache dash curl
+    - wget -q -O tcb-env-setup.sh "${SETUP_SCRIPT_URL}"
+  script:
+    - |
+      dash -c '
+        set -e
+        echo "= Set up TorizonCore Builder:"
+        set -- -a remote -c -P
+        . ./tcb-env-setup.sh
+
+        echo "= Obtaining version from parent shell:"
+        torizoncorebuilder --version
+        # Demonstrate how the tool could be invoked from child shells:
+        ./scripts/get-tcb-version.dash
+
+        echo "= Downloading image to be customized:"
+        scripts/get-image.sh downloads/
+        ls -l downloads/
+
+        echo "= Customizing image via build command:"
+        torizoncorebuilder build --set SOURCE_IMAGE="downloads/${SOURCE_IMAGE_TAR}"
+      '
+
+test:zsh:
+  <<: *test_template
+  before_script:
+    - apk add --no-cache zsh curl
+    - wget -q -O tcb-env-setup.sh "${SETUP_SCRIPT_URL}"
+  script:
+    - |
+      zsh -c '
+        set -e
+
+        echo "= Set up TorizonCore Builder:"
+        . ./tcb-env-setup.sh -c -a remote
+
+        echo "= Obtaining version from parent shell:"
+        torizoncore-builder --version
+        # Demonstrate how the tool could be invoked from child shells:
+        scripts/get-tcb-version.zsh
+
+        echo "= Downloading image to be customized:"
+        scripts/get-image.sh downloads/
+        ls -l downloads/
+
+        # Use invocation via TCB_COMMAND here, but the function torizoncore-builder would work the same.
+        echo "= Customizing image via build command:"
+        eval "${TCB_COMMAND}" build --set SOURCE_IMAGE="downloads/${SOURCE_IMAGE_TAR}"
+      '

@@ -1,0 +1,1 @@
+savedcmd_/workdir/src/virtual_touchscreen_tos7/Module.symvers :=  scripts/mod/modpost -M -m -a      -o /workdir/src/virtual_touchscreen_tos7/Module.symvers -T /workdir/src/virtual_touchscreen_tos7/modules.order -i Module.symvers -e 

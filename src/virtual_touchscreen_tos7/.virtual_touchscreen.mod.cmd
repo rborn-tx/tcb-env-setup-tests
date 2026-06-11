@@ -1,0 +1,1 @@
+savedcmd_/workdir/src/virtual_touchscreen_tos7/virtual_touchscreen.mod := printf '%s\n'   virtual_touchscreen.o | awk '!x[$$0]++ { print("/workdir/src/virtual_touchscreen_tos7/"$$0) }' > /workdir/src/virtual_touchscreen_tos7/virtual_touchscreen.mod
