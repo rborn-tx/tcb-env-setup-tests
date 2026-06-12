@@ -3,6 +3,9 @@ variables:
   SOURCE_IMAGE_URL: "https://artifacts.toradex.com:443/artifactory/torizoncore-oe-prod-frankfurt/scarthgap-7.x.y/release/38/verdin-imx8mp/torizon/torizon-minimal/oedeploy/torizon-minimal-verdin-imx8mp-Tezi_7.6.1%2Bbuild.38.tar"
   SOURCE_IMAGE_TAR: "torizon-minimal-verdin-imx8mp-Tezi_7.6.1+build.38.tar"
 
+  # TODO: DROP THIS
+  TCB_NAMESPACE: "rborin"
+
   DOCKER_HOST: tcp://docker:2375
   DOCKER_TLS_CERTDIR: ""
 
@@ -26,7 +29,7 @@ test:bash:
         set -e
 
         echo "= Set up TorizonCore Builder:"
-        . ./tcb-env-setup.sh -c -a remote
+        . ./tcb-env-setup.sh -c -t early-access
 
         echo "= Obtaining version from parent shell:"
         torizoncore-builder --version
@@ -51,7 +54,7 @@ test:dash:
       dash -c '
         set -e
         echo "= Set up TorizonCore Builder:"
-        set -- -a remote -c -P
+        set -- -t early-access -c -P
         . ./tcb-env-setup.sh
 
         echo "= Obtaining version from parent shell:"
@@ -78,7 +81,7 @@ test:zsh:
         set -e
 
         echo "= Set up TorizonCore Builder:"
-        . ./tcb-env-setup.sh -c -a remote
+        . ./tcb-env-setup.sh -c -t early-access
 
         echo "= Obtaining version from parent shell:"
         torizoncore-builder --version
